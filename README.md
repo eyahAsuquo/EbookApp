@@ -1,148 +1,159 @@
-# Pepper Reader (EbookApp)
+# Pepper Reader
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
-[![Architecture](https://img.shields.io/badge/Architecture-Strict%20MVC-brightgreen)](#architecture)
-[![Dictionary](https://img.shields.io/badge/Dictionary-102%2C217%20Words%20Offline-C41E3A)](#offline-dictionary)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+Pepper Reader is an offline E-Book and PDF Reader built with Flutter, featuring an embedded 102,217-word offline Webster's English dictionary, seamless in-document word definition lookups, persistent reading progress tracking, vocabulary bookmarks, and interactive 3D flashcards.
 
-An offline E-Book and PDF Reader built with Flutter, featuring an embedded **102,217-word offline Webster's dictionary**, seamless in-document word definition lookups, persistent reading progress tracking, vocabulary bookmarks, and interactive 3D flashcards.
-
-Available in two purpose-built versions: **Mobile** (Android & iOS) and **Desktop** (Windows, macOS, Linux).
+The project is structured as a unified multiplatform Flutter codebase supporting Mobile (Android, iOS) and Desktop (Windows, macOS, Linux) from a single shared root configuration.
 
 ---
 
-## 📱 Mobile App Preview
+## Key Features
 
-<p align="center">
-  <img src="docs/screenshots/mobile_library_screen.jpg" alt="Pepper Reader Library Screen" width="340" style="border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);" />
-</p>
-
----
-
-## ✨ Key Features
-
-- **100% Offline English Dictionary:** Embedded SQLite database with **102,217 indexed words**, phonetics, parts of speech, definitions, example sentences, and synonyms.
-- **Local PDF Document Reader:** Open any `.pdf` file from your device storage with instant page rendering via `pdfrx`.
-- **Instant In-Document Word Lookup:** Tap or highlight any word in a PDF and tap **"Define"** to inspect its full meaning without switching apps.
-- **Adaptive Definition Bottom Sheet:**
-  - **Short definitions:** Intelligently wrap content at the bottom of the screen without taking up unnecessary screen space.
-  - **Long definitions:** Smoothly scroll within a constrained 85% viewport, completely preventing RenderFlex overflow issues.
-- **Reading Progress Tracker:** Automatically tracks your recently opened documents, last-read page numbers, total pages, and percentage completion.
-- **Saved Vocabulary & Bookmarks:** Star words directly from the reader or search bar for offline study.
-- **3D Flip Flashcards:** Revision mode using smooth 3D flip card animations to test and reinforce vocabulary knowledge.
-- **Dedicated Desktop Version:** Tailored dual-pane layout with persistent sidebar navigation, Ctrl+O shortcuts, and a side-by-side dictionary inspector panel.
+- **100% Offline English Dictionary:** Embedded SQLite database with 102,217 indexed words, phonetics, parts of speech, definitions, example sentences, and synonyms.
+- **Local PDF Document Reader:** Open any PDF file from device storage with page rendering via `pdfrx`.
+- **Instant In-Document Word Lookup:** Tap or select any word in a PDF to inspect its offline dictionary definition immediately.
+- **Adaptive Definition Presentation:**
+  - Short definitions wrap content at the bottom of the screen.
+  - Long definitions scroll smoothly within an 85% constrained viewport, preventing layout overflow.
+- **Dedicated Desktop Dual-Pane Layout:** Sidebar navigation rail, Ctrl+O shortcut, and a sliding dictionary inspector panel on text selection in Reading Mode.
+- **Distraction-Free Reading Mode:** Full-screen reading mode matching device width, hiding toolbars until tapped. Single tap deselects highlighted text or toggles menus; double tap returns to normal mode.
+- **Reading Progress Tracker:** Automatically tracks recently opened documents, last-read page numbers, total pages, and progress percentage.
+- **Saved Vocabulary and Bookmarks:** Star words directly from the reader or search bar for offline study.
+- **3D Flip Flashcards:** Revision mode using smooth 3D card flip animations to test vocabulary retention.
+- **Default PDF Viewer Integration:**
+  - Windows: Automatic file association registration and batch scripts (`register_default_pdf_app.bat`) to open all system PDFs directly in Pepper Reader.
+  - Android: Guided Open-with and App Open By Default settings integration.
 
 ---
 
-## 📂 Repository Structure
+## Architecture: Clean Architecture and KISS
+
+The project follows the Model-View-Controller (MVC) pattern and Clean Architecture with the KISS (Keep It Simple, Stupid) principle:
+
+- **Core (`lib/core/`):** Shared branding colors (`AppColors`) and unified theme configuration (`AppTheme`).
+- **Models (`lib/models/`):** Immutable data entities (`Book`, `Chapter`, `OnboardingSlide`, `ReaderSettings`, `RecentPdf`, `WordDefinition`) with serialization (`toMap`, `fromMap`, `copyWith`).
+- **Services (`lib/services/`):** Singleton infrastructure providers:
+  - `DatabaseService`: SQLite engine managing offline dictionary lookups, bookmarks, and reading history across mobile (`sqflite`) and desktop (`sqflite_common_ffi`).
+  - `BookService`: Asset reader for bundled literature.
+  - `IntentService`: Android native PDF open intents and system default app settings channels.
+  - `FileAssociationService`: Windows registry configuration for system-wide PDF handling.
+- **Controllers (`lib/controllers/`):** Business logic and state management using `ChangeNotifier`:
+  - `DictionaryController`: Word search and bookmarking.
+  - `FlashcardController`: Study deck management and 3D card flips.
+  - `LibraryController`: Recent PDF management and file picker invocations.
+  - `OnboardingController`: First-launch flow state.
+  - `ReaderController`: Reading settings, font size, and progress persistence.
+- **Views (`lib/views/`):** Presentation layer with shared and platform-adapted UI:
+  - `views/common_widgets/`: Reusable widgets shared across Mobile and Desktop (`PepperButton`, `SyncProgressBar`, `WordBadge`, `RecentPdfCard`, `BookCard`, `OnboardingCard`).
+  - `views/dictionary/`: Shared dictionary screens (`DictionaryBottomSheet`, `DictionarySearchScreen`, `BookmarksScreen`, `VocabularyStudyScreen`).
+  - `views/onboarding/`: First-run introduction slides (`OnboardingScreen`).
+  - `views/library/` & `views/reader/`: Mobile library screen and PDF reader view.
+  - `views/desktop/`: Desktop shell (`DesktopShellScreen`), dashboard (`DesktopLibraryView`), reader view with right inspector (`DesktopPdfReaderView`), and inspector panel (`DesktopDictionaryPanel`).
+
+---
+
+## Repository Structure
 
 ```text
 EbookApp/
-├── Mobile/                         # Flutter Mobile Project (Android & iOS)
-│   ├── assets/data/dictionary.db   # 102,217 indexed words SQLite database
-│   ├── lib/
-│   │   ├── controllers/            # MVC Controllers (ChangeNotifiers)
-│   │   │   ├── dictionary_controller.dart
-│   │   │   ├── flashcard_controller.dart
-│   │   │   ├── library_controller.dart
-│   │   │   ├── onboarding_controller.dart
-│   │   │   └── reader_controller.dart
-│   │   ├── models/                 # Data models (WordDefinition, RecentPdf, etc.)
-│   │   ├── services/               # DatabaseService & file helpers
-│   │   ├── views/                  # UI screens & reusable widgets
-│   │   │   ├── dictionary/         # DictionaryBottomSheet, Search, Study
-│   │   │   ├── library/            # LibraryScreen & RecentPdfCard
-│   │   │   └── reader/             # PdfReaderScreen
-│   │   └── main.dart
-│   ├── test/                       # Unit & Widget test suite
-│   └── pubspec.yaml
-│
-├── Desktop/                        # Flutter Desktop Project (Windows, macOS, Linux)
-│   ├── assets/data/dictionary.db
-│   ├── lib/
-│   │   ├── views/desktop/          # DesktopShellScreen, DesktopPdfReaderView,
-│   │   │                           # DesktopDictionaryPanel, DesktopLibraryView
-│   │   └── main.dart               # sqflite_common_ffi desktop initialization
-│   ├── test/                       # Desktop widget & model tests
-│   └── pubspec.yaml
-│
-└── docs/screenshots/               # Project screenshots & assets
+├── .gitignore                      # Unified version control ignores
+├── .metadata                       # Flutter multiplatform metadata
+├── analysis_options.yaml           # Lint and analysis rules
+├── pubspec.yaml                    # Single unified dependencies and assets manifest
+├── pubspec.lock                    # Dependency lockfile
+├── README.md                       # Documentation
+├── generate_app_icons.py           # Multi-resolution icon generation tool
+├── register_default_pdf_app.bat    # Windows PDF file association script
+├── unregister_default_pdf_app.bat  # Windows association removal script
+├── android/                        # Android platform project with PDF intent filters
+├── ios/                            # iOS platform project
+├── windows/                        # Windows native runner with Pepper Red title bar
+├── linux/                          # Linux runner
+├── macos/                          # macOS runner
+├── web/                            # Web platform support
+├── assets/                         # Shared project assets
+│   ├── books/                      # Bundled literature
+│   ├── data/                       # 102,217-word SQLite dictionary database
+│   └── images/                     # Pepper Reader brand logo
+├── lib/                            # Clean Architecture application codebase
+│   ├── main.dart                   # Unified multiplatform entry point
+│   ├── core/                       # Constants and theme
+│   ├── models/                     # Data models
+│   ├── services/                   # Database and native platform services
+│   ├── controllers/                # State management and business logic
+│   └── views/                      # Shared widgets, mobile, and desktop views
+└── test/                           # Unified test suite
+    ├── widget_test.dart            # Model and mobile/shared widget tests
+    └── desktop_test.dart           # Desktop shell and inspector tests
 ```
 
 ---
 
-## 🏗️ Architecture: Strict MVC + Provider
-
-The codebase strictly adheres to the **Model-View-Controller (MVC)** architectural pattern:
-
-- **Models (`models/`):** Pure Dart data classes with immutable fields, `toMap`, `fromMap`, and `copyWith` serialization methods.
-- **Controllers (`controllers/`):** `ChangeNotifier` classes that hold business logic, manage state, and interact with services. Views never execute business logic or direct database queries.
-- **Views (`views/`):** Clean Flutter widgets consuming controllers via `Consumer` or `context.watch<T>()`.
-- **Services (`services/`):** Singleton database services managing offline SQLite operations via `sqflite` (Mobile) and `sqflite_common_ffi` (Desktop).
-
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.10.0 or higher
+- Flutter SDK 3.10.0 or higher
 - Dart SDK 3.0.0 or higher
-- Android Studio / Xcode (for mobile development)
-- Visual Studio C++ Build Tools (for Windows desktop)
+- Android Studio / Android SDK (for Android builds)
+- Visual Studio C++ Build Tools (for Windows desktop builds)
 
-### Running the Mobile Version
+### Installation
 
 ```bash
-cd Mobile
 flutter pub get
-flutter run
 ```
 
-### Running the Desktop Version (Windows)
+### Running the Application
 
+To run on Windows Desktop:
 ```bash
-cd Desktop
-flutter pub get
 flutter run -d windows
+```
+
+To run on Android:
+```bash
+flutter run -d android
 ```
 
 ### Running Tests
 
-To verify models, controllers, and UI widgets:
-
+Execute the full unit and widget test suite:
 ```bash
-# Mobile tests
-cd Mobile
-flutter test
-
-# Desktop tests
-cd Desktop
 flutter test
 ```
 
-### Code Quality & Analysis
+### Code Quality and Analysis
 
 ```bash
-cd Mobile
 flutter analyze
+```
 
-cd ../Desktop
-flutter analyze
+### Building Release Binaries
+
+To build the Windows release executable:
+```bash
+flutter build windows --release
+```
+The output binary will be located at `build/windows/x64/runner/Release/PepperReader.exe`.
+
+To build the Android APK:
+```bash
+flutter build apk --release
 ```
 
 ---
 
-## 🎨 Theme & Branding
+## Theme and Branding
 
-- **Primary Brand Color:** Pepper Red (`#C41E3A`)
-- **Accent Soft:** `#FDF2F4`
-- **Badge Fill:** `#F5F6F8`
-- **Typography:** Modern clean sans-serif with clear semantic hierarchy
+- Primary Brand Color: Pepper Red (`#C41E3A`)
+- Accent Soft: `#FDF2F4`
+- Surface: `#FFFFFF`
+- Background: `#FAFAFA`
+- Outline: Pepper Red accents and borders
 
 ---
 
-## 👤 Author
+## Author
 
-Developed by **eyahAsuquo** ([eyahasuquo@gmail.com](mailto:eyahasuquo@gmail.com)).
-GitHub: [@eyahAsuquo](https://github.com/eyahAsuquo)
+Developed by eyahAsuquo (eyahasuquo@gmail.com).
+GitHub: https://github.com/eyahAsuquo

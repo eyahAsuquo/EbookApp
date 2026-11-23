@@ -1,0 +1,39 @@
+name: ebook_app
+description: "Pepper Reader - Offline PDF & Ebook Reader with 102,000+ words Webster's Dictionary."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.5+1
+  sqflite: ^2.4.6
+  sqflite_common_ffi: ^2.4.7
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  shared_preferences: ^2.5.6
+  file_picker: ^13.4.0
+  pdfrx: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/app_logo.png
+    - assets/data/
+    - assets/data/dictionary.db
+    - assets/data/dictionary.json
+    - assets/books/
+    - assets/books/books.json

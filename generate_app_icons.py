@@ -152,19 +152,16 @@ def main():
     master_1024.save(os.path.join(docs_dir, 'logo.png'), 'PNG')
     print('Saved master logo: docs/assets/logo.png')
 
-    # Save in-app assets for Mobile and Desktop
-    mobile_img_dir = os.path.join(root, 'Mobile', 'assets', 'images')
-    desktop_img_dir = os.path.join(root, 'Desktop', 'assets', 'images')
-    os.makedirs(mobile_img_dir, exist_ok=True)
-    os.makedirs(desktop_img_dir, exist_ok=True)
+    # Save in-app assets for unified Flutter project
+    img_dir = os.path.join(root, 'assets', 'images')
+    os.makedirs(img_dir, exist_ok=True)
 
     logo_512 = master.resize((512, 512), Image.Resampling.LANCZOS)
-    logo_512.save(os.path.join(mobile_img_dir, 'app_logo.png'), 'PNG')
-    logo_512.save(os.path.join(desktop_img_dir, 'app_logo.png'), 'PNG')
-    print('Saved in-app assets: app_logo.png')
+    logo_512.save(os.path.join(img_dir, 'app_logo.png'), 'PNG')
+    print('Saved in-app asset: assets/images/app_logo.png')
 
     # Android launcher icons
-    android_res = os.path.join(root, 'Mobile', 'android', 'app', 'src', 'main', 'res')
+    android_res = os.path.join(root, 'android', 'app', 'src', 'main', 'res')
     android_sizes = {
         'mipmap-mdpi': 48,
         'mipmap-hdpi': 72,
@@ -180,14 +177,14 @@ def main():
         print(f'Saved Android {folder} ({px}x{px})')
 
     # Windows Desktop ICO
-    win_ico_path = os.path.join(root, 'Desktop', 'windows', 'runner', 'resources', 'app_icon.ico')
+    win_ico_path = os.path.join(root, 'windows', 'runner', 'resources', 'app_icon.ico')
     os.makedirs(os.path.dirname(win_ico_path), exist_ok=True)
     ico_sizes = [(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
     master.save(win_ico_path, format='ICO', sizes=ico_sizes)
     print(f'Saved Windows Desktop multi-resolution ICO: {win_ico_path}')
 
     # iOS AppIcon
-    ios_icon_dir = os.path.join(root, 'Mobile', 'ios', 'Runner', 'Assets.xcassets', 'AppIcon.appiconset')
+    ios_icon_dir = os.path.join(root, 'ios', 'Runner', 'Assets.xcassets', 'AppIcon.appiconset')
     os.makedirs(ios_icon_dir, exist_ok=True)
     ios_sizes = {
         'Icon-App-20x20@1x.png': 20,
@@ -212,7 +209,7 @@ def main():
     print('Saved iOS AppIcon set')
 
     # macOS Desktop AppIcon
-    macos_icon_dir = os.path.join(root, 'Desktop', 'macos', 'Runner', 'Assets.xcassets', 'AppIcon.appiconset')
+    macos_icon_dir = os.path.join(root, 'macos', 'Runner', 'Assets.xcassets', 'AppIcon.appiconset')
     os.makedirs(macos_icon_dir, exist_ok=True)
     macos_sizes = {
         'app_icon_16.png': 16,
